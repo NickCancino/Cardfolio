@@ -1,0 +1,16 @@
+import { useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Button, CardImage, EmptyState, Heading, Screen, SectionTitle, Surface } from '@/components/ui';
+import { palette } from '@/constants/theme';
+import { cardById } from '@/data/cards';
+import { useTheme } from '@/hooks/useTheme';
+import { useAppStore } from '@/store/AppStore';
+import { money, wishlistDistance } from '@/utils/calculations';
+export default function Wishlist(){
+ const{colors}=useTheme();const{wishlist,removeWishlist,purchaseWishlist}=useAppStore();const[sort,setSort]=useState<'priority'|'price'|'target'>('priority');
+ const items=[...wishlist].sort((a,b)=>sort==='priority'?a.priority-b.priority:sort==='price'?cardById(a.cardId).price.market-cardById(b.cardId).price.market:wishlistDistance(cardById(a.cardId).price.market,a.targetPrice)-wishlistDistance(cardById(b.cardId).price.market,b.targetPrice));
+ return <Screen><Heading sub="Watch the cards you want and buy with intention.">Wishlist</Heading><View style={s.sort}>{(['priority','price','target'] as const).map(x=><Pressable key={x} onPress={()=>setSort(x)} style={[s.pill,{backgroundColor:sort===x?palette.ink:colors.surface,borderColor:colors.border}]}><Text style={{color:sort===x?'white':colors.text,textTransform:'capitalize'}}>{x}</Text></Pressable>)}</View><SectionTitle action="Find cards" onPress={()=>router.push('/search')}>Saved targets</SectionTitle>
+ {items.length?items.map(w=>{const c=cardById(w.cardId),hit=c.price.market<=w.targetPrice,diff=c.price.market-w.targetPrice;return <Surface key={w.id} style={[s.row,hit&&{borderColor:palette.green,backgroundColor:`${palette.green}10`}]}><Pressable onPress={()=>router.push(`/card/${c.id}`)}><CardImage card={c} size="small"/></Pressable><View style={{flex:1,gap:4}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{color:colors.text,fontWeight:'800',flexShrink:1}}>{c.name}</Text>{hit&&<Text style={s.hit}>AT TARGET</Text>}</View><Text style={{color:colors.muted,fontSize:12}}>Market {money(c.price.market)}</Text><Text style={{color:hit?palette.green:palette.gold,fontSize:12,fontWeight:'700'}}>{hit?`${money(Math.abs(diff))} below target`:`${money(diff)} above target`}</Text><Text style={{color:colors.muted,fontSize:11}}>Priority {'●'.repeat(w.priority)}{'○'.repeat(3-w.priority)}</Text></View><View style={{gap:7}}><Button label="Bought" variant={hit?'primary':'secondary'} onPress={()=>Alert.alert('Move to collection?',`Add ${c.name} at ${money(w.targetPrice)}?`,[{text:'Cancel'},{text:'Add',onPress:()=>purchaseWishlist(w.id)}])}/><Pressable onPress={()=>removeWishlist(w.id)}><Text style={{color:palette.red,textAlign:'center',fontSize:12}}>Remove</Text></Pressable></View></Surface>}):<EmptyState title="Wishlist is clear" body="Search for a card and save it with a target price." icon="heart-outline"/>}</Screen>;
+}
+const s=StyleSheet.create({sort:{flexDirection:'row',gap:8},pill:{paddingHorizontal:14,paddingVertical:9,borderRadius:99,borderWidth:1},row:{flexDirection:'row',gap:11,alignItems:'center'},hit:{fontSize:9,color:palette.green,fontWeight:'900',backgroundColor:`${palette.green}20`,paddingHorizontal:6,paddingVertical:3,borderRadius:5}});

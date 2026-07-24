@@ -21,3 +21,15 @@ export const tradeComparison = (yours: number, theirs: number) => {
     : percent > -15 ? 'Slightly Against You' : 'Strongly Against You';
   return { difference, percent, assessment };
 };
+import { Condition } from '@/types';
+
+export const conditionMultipliers: Record<Condition, number> = {
+  'Near Mint': 1,
+  'Lightly Played': .85,
+  'Moderately Played': .7,
+  'Heavily Played': .55,
+  Damaged: .35,
+};
+
+export const conditionPrice = (market: number, condition: Condition, adjustment?: number) =>
+  market * (adjustment === undefined ? conditionMultipliers[condition] : 1 + adjustment / 100);

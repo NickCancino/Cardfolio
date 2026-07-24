@@ -1,58 +1,130 @@
 # Cardfolio
 
-Cardfolio is a mobile-first Pokémon card collection and pricing prototype built with Expo and React Native. It gives collectors a calm, premium workspace for scanning or searching cards, comparing deals, managing a collection and wishlist, and evaluating trades.
+Cardfolio is a polished, mobile-first Pokémon card portfolio built with Expo, React Native, and TypeScript. It gives collectors one place to identify cards, track collection value, manage a wishlist, evaluate purchases, and compare trades.
 
-> This portfolio project is unofficial and is not affiliated with Pokémon, Nintendo, Game Freak, or The Pokémon Company.
+> Cardfolio is an independent portfolio project. It is not affiliated with Pokémon, Nintendo, Game Freak, or The Pokémon Company.
 
-## Features
+## Highlights
 
-- Collector dashboard with value, cost basis, gains, highlights, and quick actions
-- Camera capture and photo upload flow with simulated card matching
-- Search by name, set, or collector number across 15 realistic mock cards
-- Card details with manual condition selection and 7-day movement
-- Live deal rating and configurable calculation thresholds
-- Searchable, sortable collection with status and gain/loss tracking
-- Target-aware wishlist with purchase-to-collection workflow
-- Two-sided trade calculator with locally saved trades
-- Persistent local state, sample-data reset, and light/dark/system themes
-- Unit-tested pricing calculations
-
-## Technology
-
-Expo SDK 54, React Native, TypeScript, Expo Router, Expo Camera, Expo Image Picker, AsyncStorage, React Context, and Vitest.
+- Camera capture and photo-library scanning workflow
+- On-device ML Kit OCR for native iOS and Android development builds
+- Clearly disclosed interactive recognition demo in Expo Go and web
+- Live catalog search with resilient bundled-data fallback
+- Condition-adjusted estimates with manual percentage fine-tuning
+- Persistent collection and wishlist management
+- Swipe-to-delete gestures and animated in-app feedback
+- Deal scoring and two-sided trade comparison
+- Light, dark, and system appearance modes
+- Responsive web support for easy portfolio review
+- Type-safe business logic with automated tests
 
 ## Screenshots
 
-| Dashboard | Scanner | Collection |
+| Dashboard | Card details | Collection |
 | --- | --- | --- |
-| _Add screenshot_ | _Add screenshot_ | _Add screenshot_ |
+| ![Cardfolio dashboard](docs/screenshots/dashboard.png) | ![Condition-adjusted card details](docs/screenshots/card-details.png) | ![Cardfolio collection](docs/screenshots/collection.png) |
 
-## Run locally
+## How recognition works
 
-1. Install Node.js 20 or newer and the Expo Go app on your phone.
-2. In this folder, run `npm install`.
-3. Run `npm start`.
-4. Scan the terminal QR code with Expo Go. Your phone and computer should be on the same network.
+Cardfolio supports two intentionally separate recognition paths:
 
-Use `npm test` for calculation tests and `npm run typecheck` for TypeScript validation.
+```mermaid
+flowchart LR
+    A["Capture or choose a card photo"] --> B{"Runtime"}
+    B -->|"Native development build"| C["On-device ML Kit OCR"]
+    B -->|"Expo Go or web"| D["Disclosed portfolio demo match"]
+    C --> E["Extract name and collector number"]
+    D --> F["Representative catalog candidates"]
+    E --> G["Search and rank catalog matches"]
+    F --> H["User confirms printing"]
+    G --> H
+    H --> I["Card details, collection, or wishlist"]
+```
 
-## Current limitations
+The native path keeps recognition on-device. OCR text is normalized, parsed for a likely card name and collector number, and scored against catalog results. When native OCR is unavailable, the app preserves the complete interaction flow with an explicit demo-mode explanation rather than pretending recognition occurred.
 
-Recognition, market prices, price history, and card imagery are mock/demo data. There is no authentication, cloud sync, automatic grading, payment handling, or production deployment. Collection editing uses a compact prototype interaction: long-press an item to manage it.
+## Valuation model
 
-## Planned
+Near Mint market value is the baseline. Condition presets apply the following starting multipliers:
 
-Real card recognition, Pokémon TCG and market-price API integrations, historical charts, accounts and cloud sync, price alerts, slab/barcode scanning, collection import/export, richer filters, and saved-trade history.
+| Condition | Baseline |
+| --- | ---: |
+| Near Mint | 100% |
+| Lightly Played | 85% |
+| Moderately Played | 70% |
+| Heavily Played | 55% |
+| Damaged | 35% |
 
-API endpoints can later be supplied through the variables shown in `.env.example`.
+Users can fine-tune the percentage for wear, centering, and surface quality. Condition-adjusted values flow through collection totals, gain/loss, deal scoring, and trade comparisons.
 
-## Live card data
+## Technology
 
-Search uses the Pokémon TCG API by TCGGO through RapidAPI when the three
-`EXPO_PUBLIC_TCG_API_*` values are configured in `.env`. Results are cached
-locally for 15 minutes to conserve the request quota. If the service is
-unavailable, search automatically falls back to the bundled sample catalog.
+- Expo SDK 54 and Expo Router
+- React 19 and React Native 0.81
+- TypeScript
+- Expo Camera and Image Picker
+- Google ML Kit on-device text recognition
+- AsyncStorage and React Context
+- Vitest
+- React Native Web
 
-Because Expo public environment variables are embedded in the client bundle,
-use this setup only for local development. A public release should call the
-provider through a backend proxy that keeps the RapidAPI key private.
+## Run the portfolio demo
+
+Requirements: Node.js 20+ and pnpm.
+
+```bash
+pnpm install
+pnpm start
+```
+
+Scan the QR code with Expo Go, or press `w` to open the responsive web version. Camera recognition runs in disclosed demo mode in these environments; search and all portfolio-management features remain fully interactive.
+
+Run the web version directly:
+
+```bash
+pnpm web
+```
+
+## Run native OCR
+
+ML Kit requires a native development build because Expo Go cannot load arbitrary native modules.
+
+Android:
+
+```bash
+pnpm exec expo run:android
+```
+
+iOS requires macOS with Xcode for a local build, or an Apple Developer membership for an EAS device build.
+
+## Live catalog configuration
+
+The app can query the Pokémon TCG API through the configured provider. Copy `.env.example` to `.env` and supply the three `EXPO_PUBLIC_TCG_API_*` values.
+
+If the service is unavailable or unconfigured, search automatically falls back to the bundled catalog. Public production deployments should proxy authenticated catalog requests through a backend rather than embedding provider credentials in the client.
+
+## Quality checks
+
+```bash
+pnpm typecheck
+pnpm test
+```
+
+The tests cover valuation utilities, API mapping and failure behavior, OCR clue extraction, candidate ranking, and deterministic portfolio demo recognition.
+
+## Architecture notes
+
+- Domain models and valuation rules are isolated from screens.
+- Live API cards are registered into the same lookup path as bundled cards.
+- API responses are cached locally to reduce quota usage.
+- The scanner parser and ranking logic are pure functions and independently tested.
+- Native OCR is dynamically loaded, allowing web and Expo Go to degrade gracefully.
+- User state remains local-first and persists between sessions.
+
+## Scope
+
+Cardfolio is complete as a portfolio demonstration. It intentionally does not include accounts, payments, cloud synchronization, automatic professional grading, or production marketplace integrations. Market estimates are informational and should not be treated as appraisals.
+
+## License
+
+[MIT](LICENSE)

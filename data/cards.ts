@@ -1,4 +1,4 @@
-import { Card } from '@/types';
+import { Card } from '../types';
 
 const set = (id: string, name: string, series: string, releaseDate: string) => ({ id, name, series, releaseDate });
 const sets = {
@@ -15,7 +15,10 @@ const price = (market: number, change7d: number) => ({
   market, low: +(market * .86).toFixed(2), high: +(market * 1.18).toFixed(2), change7d,
   updatedAt: '2026-07-23', currency: 'USD', source: 'Sample market data',
 });
-const img = (id: string) => `https://images.pokemontcg.io/${id}/high.png`;
+const img = (id: string) => {
+  const [setId, number] = id.split('/');
+  return `https://images.pokemontcg.io/${setId}/${number}_hires.png`;
+};
 
 export const cards: Card[] = [
   { id:'base1-4', name:'Charizard', set:sets.base, number:'4/102', rarity:'Rare Holo', image:img('base1/4'), accent:'#B45F45', price:price(389.20,3.8) },
